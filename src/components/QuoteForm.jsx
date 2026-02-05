@@ -6,7 +6,8 @@ import LocationAutocomplete from '@/src/components/LocationAutocomplete';
 export default function QuoteForm({ locations, onQuote }) {
   const [fromLoc, setFromLoc] = useState(null);
   const [toLoc, setToLoc] = useState(null);
-  const [pickupTime, setPickupTime] = useState('');
+  const [pickupDate, setPickupDate] = useState('');
+  const [pickupClock, setPickupClock] = useState('');
   const [passengers, setPassengers] = useState(1);
   const [roundTrip, setRoundTrip] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +22,8 @@ export default function QuoteForm({ locations, onQuote }) {
 
   const haveFrom = !!fromLoc;
   const haveTo = !!toLoc;
-  const canSubmit = useMemo(() => haveFrom && haveTo && pickupTime && Number(passengers) >= 1 && !error, [haveFrom, haveTo, pickupTime, passengers, error]);
+  const hasWhen = !!pickupDate && !!pickupClock;
+  const canSubmit = useMemo(() => haveFrom && haveTo && hasWhen && Number(passengers) >= 1 && !error, [haveFrom, haveTo, hasWhen, passengers, error]);
 
   const onSwap = () => {
     setFromLoc(toLoc);
@@ -33,7 +35,8 @@ export default function QuoteForm({ locations, onQuote }) {
     if (!canSubmit) return;
     setLoading(true);
     await new Promise((res) => setTimeout(res, 500));
-    onQuote({ from: fromLoc, to: toLoc, pickupTime, passengers: Number(passengers), roundTrip });
+    const pickupTimeIso = new Date(`${pickupDate}T${pickupClock}`).toISOString();
+    onQuote({ from: fromLoc, to: toLoc, pickupTime: pickupTimeIso, passengers: Number(passengers), roundTrip });
     setLoading(false);
   };
 
@@ -59,13 +62,24 @@ export default function QuoteForm({ locations, onQuote }) {
         onSelect={(loc) => { setToLoc(loc); }}
       />
 
-      <div className="field field--time">
-        <label htmlFor="pickupTime">Pickup time</label>
+      <div className="field field--date">
+        <label htmlFor="pickupDate">Pickup date</label>
         <input
-          id="pickupTime"
-          type="datetime-local"
-          value={pickupTime}
-          onChange={(e) => setPickupTime(e.target.value)}
+          id="pickupDate"
+          type="date"
+          value={pickupDate}
+          onChange={(e) => setPickupDate(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="field field--clock">
+        <label htmlFor="pickupClock">Pickup time</label>
+        <input
+          id="pickupClock"
+          type="time"
+          value={pickupClock}
+          onChange={(e) => setPickupClock(e.target.value)}
           required
         />
       </div>
